@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f1ec">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Питер">
+<title>Питер 10–13 декабря</title>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--ink:#2b2f33;--mut:#7a8087;--blue:#8fa9b8;--sand:#d9a066;--pale:#e4ebee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,'Helvetica Neue',Arial,sans-serif;padding-bottom:78px}
+header{padding:calc(env(safe-area-inset-top) + 18px) 18px 8px}
+header h1{font-weight:300;font-size:26px;letter-spacing:.04em;margin:0}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.bar{height:3px;width:56px;background:var(--sand);margin:10px 0 0}
+main{padding:8px 14px}
+.day{display:none}.day.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:14px 14px 12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:5px solid var(--blue);scroll-margin-top:12px}
+.card:target{box-shadow:0 0 0 3px var(--sand)}
+.card.warn{border-left-color:var(--sand)}
+.t{font-size:13px;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+.card h3{margin:2px 0 4px;font-weight:500;font-size:17px}
+.card p{margin:4px 0;font-size:15px;color:#454b51}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row input{width:24px;height:24px;margin-top:2px;accent-color:#6f8f9f;flex:none}
+.row.done h3,.row.done p{opacity:.45;text-decoration:line-through}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btns a{background:var(--pale);color:var(--ink);text-decoration:none;font-size:14px;padding:9px 14px;border-radius:99px}
+.btns a:active{background:var(--sand)}
+.btns a.pin{background:#fbf0e3;color:#8a5a22;font-weight:500}
+.note{font-size:13px;color:#8a5a22;background:#fbf0e3;border-radius:10px;padding:8px 10px;margin-top:8px}
+details{background:var(--card);border-radius:16px;margin:10px 0;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+summary{font-weight:500;font-size:16px;cursor:pointer}
+details p,details li{font-size:15px;color:#454b51}
+.chk{list-style:none;padding:0;margin:8px 0 0}.chk li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #eee}
+.chk input{width:22px;height:22px;accent-color:#6f8f9f;flex:none}
+.chk li.done span{opacity:.45;text-decoration:line-through}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fffdf9;border-top:1px solid #e6e1d8;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:12px 0 10px;font-size:13px;color:var(--mut)}
+nav button b{display:block;font-size:17px;font-weight:500}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--sand)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #eee;text-align:left}
+.sum{font-size:20px;font-weight:300}
+.map{background:var(--card);border-radius:16px;padding:12px;margin:16px 0 8px;box-shadow:0 1px 3px rgba(0,0,0,.06);scroll-margin-top:12px}
+.map h3{margin:0 0 8px;font-weight:500;font-size:17px}
+.map iframe{width:100%;height:340px;border:0;border-radius:12px;background:var(--pale)}
+.leg{list-style:none;margin:10px 0 0;padding:0}
+.leg li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee;font-size:15px}
+.leg .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sand);color:#fff;text-align:center;line-height:26px;font-size:14px;font-weight:600}
+.leg a{color:var(--ink);text-decoration:none}.leg a.go{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
+.fn{font-size:12px;color:var(--mut);margin-top:6px}
+</style></head><body>
+<header><h1>Петербург · 10–13.12</h1><p>Семья · поезд, каршеринг, пешком · −10…0 °C</p><div class="bar"></div></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+const L=(n,u)=>({n,u});
+const P=(n,la,lo)=>({n,la,lo});
+const H1=P("Квартира: Лиговский пр., 51, кв. 3",59.9248,30.3590),H2=P("Квартира: Лиговский пер., 6, кв. 34",59.9262,30.3585),ST=P("Московский вокзал",59.9306,30.3622);
+const D={
+th:{tab:["Чт","10.12"],title:"Четверг — приезд и центр",z:13,items:[
+{t:"03:00–03:45",h:"Выезд на каршеринге или такси",p:"В пути 1:30–1:50. Не забудьте паспорта и свидетельство о рождении сына.",l:[L("Маршрут (Яндекс)","https://yandex.ru/maps?rtext=55.145204,37.477876~55.774138,37.650023&rtt=auto")]},
+{t:"06:00 → 11:45",h:"Поезд 742 Москва → Санкт-Петербург",p:"Вагон 09, места 117, 118, 119, 120.",pts:[ST]},
+{t:"11:45",h:"Приезд, багаж в апартаменты",p:"Два номера, к оплате 4485 + 6950 = 11 435 ₽. Лиговский пр., 51, кв. 3 (заезд с 14:00, 4485 ₽) и Лиговский пер., 6, кв. 34 (заезд с 15:00, 6950 ₽).",w:"Заселение бесконтактное. До 14:00/15:00 попросите оставить багаж: напишите арендодателю заранее; запасной вариант — камера хранения на вокзале.",pts:[H1,H2],l:[L("Оплата: Лиговский 51","https://www.avito.ru/str/order/buyer/2787528090051950160"),L("Оплата: Лиговский пер. 6","https://www.avito.ru/str/order/buyer/2787528044966068819"),L("Позвонить арендодателю","tel:+79006379777")]},
+{t:"12:30",h:"Обед в столовой №1",p:"Рядом с вокзалом.",l:[L("Найти на карте","https://yandex.ru/maps/?text=%D0%A1%D1%82%D0%BE%D0%BB%D0%BE%D0%B2%D0%B0%D1%8F%20%E2%84%961%20%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3")]},
+{t:"13:30",h:"Прогулка по Невскому",p:"Около 2,5 км до Дворцовой."},
+{t:"15:00",h:"Дворцовая площадь",p:"Возможна встреча с подругой Ани у Зимнего дворца (под вопросом).",pts:[P("Дворцовая площадь",59.9398,30.3146)]},
+{t:"15:30",h:"Адмиралтейство и Медный всадник",pts:[P("Медный всадник",59.9364,30.3022)]},
+{t:"16:00",h:"Стрелка и Ростральные колонны",p:"Пешком через Дворцовый мост, около 2 км.",pts:[P("Стрелка, Ростральные колонны",59.9441,30.3066)]},
+{t:"16:30",h:"Кунсткамера",p:"Открыта до 18:00, вход до 17:00. Взрослый билет 500 ₽, школьник 300 ₽.",pts:[P("Кунсткамера",59.9415,30.3047)],l:[L("Режим работы","https://www.kunstkamera.ru/museum/visitors_info/"),L("Билеты и цены","https://www.kunstkamera.ru/museum/visitors_info3/"),L("Сайт музея","https://www.kunstkamera.ru/")]},
+{t:"17:45–18:30",h:"Михайловский замок и Чижик-Пыжик",p:"Такси от Кунсткамеры, около 4 км. Фото замка снаружи. Не забудьте монетки.",w:"Монетки: горсть по 5–10 ₽.",pts:[P("Михайловский замок",59.9400,30.3376),P("Чижик-Пыжик",59.9441,30.3407)]},
+{t:"19:15",h:"Музей Фаберже",p:"Закрытие в 20:45, касса до 20:15, билет 700 ₽. В кассе билеты продают на текущий день.",pts:[P("Музей Фаберже",59.9359,30.3441)],l:[L("Режим работы","https://fabergemuseum.ru/posetitelyam/rezhim-rabotyi"),L("Билеты","https://fabergemuseum.ru/posetitelyam/biletyi-v-muzej")]},
+{t:"под вопросом",h:"Музей блокады",p:"Открыт до 18:00, касса до 17:30: в этот день не успеваете. Лучше перенести.",w:"Не помещается в график четверга.",pts:[P("Музей обороны и блокады",59.9444,30.3390)],l:[L("Режим работы","https://blokadamus.ru/%D0%BC%D1%83%D0%B7%D0%B5%D0%B9-%D0%BE%D0%B1%D0%BE%D1%80%D0%BE%D0%BD%D1%8B-%D0%B8-%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0%D0%B4%D1%8B-%D0%BB%D0%B5%D0%BD%D0%B8%D0%BD%D0%B3%D1%80%D0%B0%D0%B4%D0%B0/%D1%80%D0%B5%D0%B6%D0%B8%D0%BC-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B/"),L("Билеты","https://blokadamus.ru/%D0%BC%D1%83%D0%B7%D0%B5%D0%B9-%D0%BE%D0%B1%D0%BE%D1%80%D0%BE%D0%BD%D1%8B-%D0%B8-%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0%D0%B4%D1%8B-%D0%BB%D0%B5%D0%BD%D0%B8%D0%BD%D0%B3%D1%80%D0%B0%D0%B4%D0%B0/%D0%BF%D0%BE%D1%81%D0%B5%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8F%D0%BC-3/")]},
+{t:"вечер",h:"Ужин и отдых",p:"После ночи без сна день тяжёлый: при усталости пропустите Кунсткамеру или Фаберже."}]},
+fr:{tab:["Пт","11.12"],title:"Пятница — дворцы и Макет (каршеринг)",z:9,ll:[30.22,59.75],items:[
+{t:"≈ 09:45",h:"Выезд на каршеринге",p:"Проверьте машины у вокзала в приложениях вечером в четверг и в 8:00. Дорога до Пушкина 35–60 минут. Резерв: такси около 1000–1400 ₽.",pts:[ST],l:[L("Яндекс Драйв","https://yandex.ru/drive/lp/city/spb"),L("Ситидрайв: зона","https://citydrive.ru/spb/zone/")],w:"Поездка за город: уточните тариф и правила завершения аренды."},
+{t:"12:30–15:00",h:"Пушкин — Екатерининский дворец",p:"Сеанс 12:30, вход в течение 15 минут от начала. Парковка платная, около 200 ₽ в час.",pts:[P("Екатерининский дворец, Пушкин",59.7160,30.3940)],l:[L("Билеты","https://tkt.tzar.ru/event/797DF8267E8072EF6720AAB7FC3CEE2468E8FF06/2026-12-11"),L("Режим дворца","https://tzar.ru/visitors/workinhours/ekaterininsky_palace")]},
+{t:"15:40–17:15",h:"Гатчина — Гатчинский дворец (Павла I)",p:"Кассы и вход до 17:00, залы закрываются в 17:30. Семейный билет около 1600 ₽.",pts:[P("Гатчинский дворец",59.5637,30.1058)],l:[L("Часы работы","https://gatchinapalace.ru/visitors/schedule.php"),L("Цены","https://gatchinapalace.ru/visitors/admission_fee/")]},
+{t:"18:30",h:"Гранд Макет Россия",p:"Касса до 19:15. Закрытие по официальной странице 20:00, по вашим данным 20:45 — проверьте.",pts:[P("Гранд Макет Россия",59.9068,30.3560)],l:[L("Информация","https://grandmaket.ru/for-visitors/"),L("Билеты","https://grandmaket.ru/tickets/")]},
+{t:"вечер",h:"Ужин и отдых"}]},
+sa:{tab:["Сб","12.12"],title:"Суббота — день рождения дочери",z:13,items:[
+{t:"11:30",h:"Юсуповский дворец",p:"Парадные залы + покои, около 950 ₽. Открыт до 19:30, касса до 18:00.",pts:[P("Юсуповский дворец",59.9296,30.2990)],l:[L("Сайт и билеты","https://yusupov-palace.ru/ru"),L("Экскурсии","https://yusupov-palace.ru/ru/programs"),L("Цены","https://www.spbmuzei.ru/yusupovskij-dvorecz-bilety-rezhim-raboty")]},
+{t:"14:30",h:"Исаакиевский собор с подъёмом на колоннаду",p:"Собор до 18:00, вход до 17:30. Билет 700 ₽ + колоннада 700 ₽. Зимние часы колоннады уточните: источники расходятся.",pts:[P("Исаакиевский собор",59.9341,30.3061)],l:[L("Цены","https://cathedral.ru/ru/visitors/prices"),L("Режим","https://cathedral.ru/ru/visitors/time")]},
+{t:"днём",h:"Дочь и её друг присоединяются"},
+{t:"17:30",h:"Отдых и переодевание",pts:[H1,H2]},
+{t:"19:00",h:"Праздничный ужин — «Мидийное место»",p:"ТРЦ «Галерея», Лиговский пр., 30. Яндекс: 5,0 по 217 оценкам. Бронь на 5 человек, торт и свечи согласуйте.",w:"2ГИС показывает пометку «временно не работает» (август 2026). Позвоните и подтвердите бронь.",pts:[P("Мидийное место, ТРЦ «Галерея»",59.9280,30.3610)],l:[L("Отзывы на Яндексе","https://yandex.ru/maps/org/midiynoye_mesto/118720493748/reviews/"),L("2ГИС","https://2gis.ru/spb/firm/70000001116716451")]},
+{t:"под вопросом",h:"Медный всадник и развод мостов",p:"Зимой мосты, как правило, не разводят — проверьте расписание.",pts:[P("Медный всадник",59.9364,30.3022)]}]},
+su:{tab:["Вс","13.12"],title:"Воскресенье — Эрмитаж и отъезд",z:13,items:[
+{t:"до 11:00",h:"Выселение, багаж на вокзал",p:"Выезд не позднее 11:00 из квартиры на Лиговском пр., 51 (по Лиговскому пер., 6 уточните у арендодателя). Багаж — в камеру хранения.",w:"Эрмитаж в 11:00, поэтому багаж сдайте заранее.",pts:[H1,ST]},
+{t:"11:00",h:"Зимний дворец / Эрмитаж",p:"Воскресенье до 18:00. Билет 700 ₽. Льготу для сына проверьте.",pts:[P("Зимний дворец / Эрмитаж",59.9400,30.3146)],l:[L("Билеты","https://hermitagemuseum.org/tickets"),L("Зимний дворец","https://www.hermitagemuseum.org/visitus/winter-palace"),L("Режим","https://www.spbmuzei.ru/ermitazh-bilety-rezhim-raboty")]},
+{t:"14:30",h:"Васильевский остров",p:"Стрелка и Ростральные колонны, дворец Меншикова (филиал Эрмитажа) и здание училища имени Фрунзе — снаружи.",pts:[P("Стрелка, Ростральные колонны",59.9441,30.3066),P("Дворец Меншикова",59.9402,30.2975),P("Училище им. Фрунзе (≈ положение)",59.9390,30.2990)],l:[L("Билеты Эрмитажа (в т.ч. Меншиков)","https://hermitagemuseum.org/tickets")]},
+{t:"16:30",h:"Музей магии",p:"Невский пр., 74–76, 3 этаж. Открыт до 21:00. Билеты от 750 ₽, вход в порядке живой очереди по электронному билету.",pts:[P("Музей магии, Невский 74–76",59.9345,30.3465)],l:[L("Сайт и билеты","https://magicmuseum.ru/"),L("Контакты","https://magicmuseum.ru/contacts")]},
+{t:"18:00",h:"Забрать багаж, ужин",pts:[ST]},
+{t:"20:00",h:"На вокзале"},
+{t:"21:05 → 05:50",h:"Поезд 057 Санкт-Петербург → Москва-Киевская",p:"Вагон 03, места 13, 14, 15, 16."}]}
+};
+const pack=["Монетки для Чижика-Пыжика (по 5–10 ₽)","Паспорта и свидетельство о рождении сына","Билеты на поезд, брони и коды офлайн","Пауэрбанк и зарядки","Тёплая куртка, непромокаемая обувь","Шапка, шарф, перчатки, запасная пара для сына","Термобельё/флис, запасные носки (3–4 пары)","Нарядный комплект для ресторана","Лекарства, пластыри, термос","Рюкзак на день, права и карта для каршеринга"];
+const m=document.getElementById('m'),nav=document.getElementById('nav');const S=JSON.parse(localStorage.getItem('spb')||'{}');
+const sv=()=>localStorage.setItem('spb',JSON.stringify(S));
+const MAPS={};let h='',nb='';
+for(const k of Object.keys(D)){const d=D[k];let num=0,leg=[],all=[];
+ d.items.forEach((x,i)=>{x.id='c-'+k+i;x.nums=[];(x.pts||[]).forEach(p=>{num++;x.nums.push(num);leg.push({n:num,p,id:x.id});all.push(p)})});
+ h+=`<section class="day" id="d-${k}"><div class="sum">${d.title}</div>`;
+ d.items.forEach((x,i)=>{const id=k+i;h+=`<div class="card ${x.w?'warn':''}" id="${x.id}"><div class="row ${S[id]?'done':''}"><input type="checkbox" data-id="${id}" ${S[id]?'checked':''}><div><div class="t">${x.t}</div><h3>${x.h}</h3>${x.p?`<p>${x.p}</p>`:''}</div></div>${x.w?`<div class="note">${x.w}</div>`:''}<div class="btns">${x.nums.map(n=>`<a class="pin" href="#map-${k}">📍${n} на карте</a>`).join('')}${(x.l||[]).map(a=>`<a href="${a.u}" target="_blank" rel="noopener">${a.n}</a>`).join('')}</div></div>`});
+ if(all.length){
+  const c=all.reduce((s,p)=>[s[0]+p.la,s[1]+p.lo],[0,0]).map(v=>v/all.length);
+  const ll=d.ll||[c[1],c[0]];
+  const pt=all.map((p,i)=>`${p.lo},${p.la},pm2rdm${i+1}`).join('~');
+  MAPS[k]=`https://yandex.ru/map-widget/v1/?ll=${ll[0]},${ll[1]}&z=${d.z}&l=map&pt=${pt}`;
+  const open=`https://yandex.ru/maps/?ll=${ll[0]},${ll[1]}&z=${d.z}&pt=${all.map(p=>p.lo+','+p.la).join('~')}`;
+  h+=`<div class="map" id="map-${k}"><h3>Карта дня</h3><iframe data-k="${k}" title="Карта" loading="lazy" allowfullscreen></iframe>
+  <ul class="leg">${leg.map(e=>`<li><span class="n">${e.n}</span><a href="#${e.id}">${e.p.n}</a><a class="go" href="https://yandex.ru/maps/?text=${encodeURIComponent(e.p.n+' Санкт-Петербург')}" target="_blank" rel="noopener">найти ↗</a></li>`).join('')}</ul>
+  <div class="btns"><a href="${open}" target="_blank" rel="noopener">Открыть в Яндекс.Картах</a></div>
+  <div class="fn">Нажмите на пункт в списке — откроется карточка плана. Положение части точек приблизительное; для адреса нажмите «найти». Карте нужен интернет.</div></div>`;}
+ h+='</section>';nb+=`<button data-k="${k}"><b>${d.tab[0]}</b>${d.tab[1]}</button>`}
+h+=`<section class="day" id="d-info"><div class="sum">Подготовка и справка</div>
+<details open><summary>Погода (прогноз на 4–5.12)</summary><p>0…−10 °C, облачно, слабый снег, сырой ветер. Темнеет около 15:30–16:00. Обновите прогноз за 1–2 дня.</p><div class="btns"><a href="https://www.bbc.com/weather/498817" target="_blank">BBC</a><a href="https://www.gismeteo.ru/weather-sankt-peterburg-4079/10-days/" target="_blank">Gismeteo</a><a href="https://pogoda.mail.ru/prognoz/sankt_peterburg/" target="_blank">Mail.ru</a></div></details>
+<details open><summary>Что взять</summary><ul class="chk">${pack.map((p,i)=>`<li class="${S['p'+i]?'done':''}"><input type="checkbox" data-id="p${i}" ${S['p'+i]?'checked':''}><span>${p}</span></li>`).join('')}</ul></details>
+<details><summary>Проживание и оплата</summary><table><tr><th>Адрес</th><th>Заезд</th><th>₽</th></tr><tr><td>Лиговский пр., 51, кв. 3</td><td>14:00</td><td>4485</td></tr><tr><td>Лиговский пер., 6, кв. 34</td><td>15:00</td><td>6950</td></tr><tr><td colspan=2><b>Итого</b></td><td><b>11 435</b></td></tr></table><div class="btns"><a href="tel:+79006379777">Позвонить арендодателю</a></div></details>
+<details><summary>Заселение: Лиговский пр., 51, кв. 3</summary><p>Этаж 3, подъезд 1, квартира 3. Администратор свяжется и пришлёт инструкцию. Ключи при заезде — в студии или кейс-боксе. Код от двери/сейфа — у арендодателя. Индукционная плита: поставьте сковороду и включите. Выезд не позднее 11:00.</p></details>
+<details><summary>Заселение: Лиговский пер., 6, кв. 34</summary><p>Этаж 4, подъезд 5, квартира 34. Дом: Лиговский пр., 55/4, подъезд 5. Во двор — через ворота со стороны Лиговского ПЕРЕУЛКА (код домофона — в сообщении арендодателя). После ворот сразу налево до конца, вход в подъезд (лестница 5), наберите на домофоне. Заезд с 15:00, администратор может предложить ранний. Бесконтактное заселение, инструкция придёт накануне вечером. При выезде ключи оставьте в студии, дверь закройте ключом из кейса.</p></details>
+<details><summary>Каршеринг в пятницу</summary><p>Делимобиль: город, Пушкин, Гатчина. Ситидрайв: до 250 км от КАД, завершить аренду в Петербурге. Яндекс Драйв: Пушкин и Гатчина. Проверьте зимнюю резину и тариф на несколько часов.</p><div class="btns"><a href="https://yandex.ru/drive/lp/city/spb" target="_blank">Яндекс Драйв</a><a href="https://citydrive.ru/spb/zone/" target="_blank">Ситидрайв</a><a href="https://www.kp.ru/russia/sankt-peterburg/karshering/" target="_blank">Обзор сервисов</a></div></details>
+</section>`;
+nb+=`<button data-k="info"><b>ℹ</b>Инфо</button>`;
+m.innerHTML=h;nav.innerHTML=nb;
+function show(k){document.querySelectorAll('.day').forEach(e=>e.classList.toggle('on',e.id=='d-'+k));nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));localStorage.setItem('spbTab',k);
+ const f=document.querySelector('#d-'+k+' iframe');if(f&&!f.src)f.src=MAPS[k];scrollTo(0,0)}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
+m.onchange=e=>{const c=e.target;if(c.dataset.id){S[c.dataset.id]=c.checked;sv();(c.closest('.row')||c.closest('li')).classList.toggle('done',c.checked)}};
+show(localStorage.getItem('spbTab')||'th');
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+</script></body></html>
